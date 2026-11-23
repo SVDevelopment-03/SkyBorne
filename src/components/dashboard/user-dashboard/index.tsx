@@ -446,8 +446,8 @@ export default function Page() {
     <>
       {/* <Join/> */}
 
-      <div className="px-7.5 py-6 bg-white sticky top-0 z-10 flex items-center justify-between gap-6 border-b border-[#E6E6E6]">
-        <div className="relative max-xl:w-[70%]">
+      <div className="px-4 py-4 md:px-7.5 md:py-6 bg-white sticky top-0 z-10 flex items-center justify-between gap-6 border-b border-[#E6E6E6]">
+        <div className="relative w-full md:max-xl:w-[70%]">
           <Input2
             placeholder="Search sessions..."
             value={search}
@@ -458,7 +458,7 @@ export default function Page() {
           <SearchIcon />
         </div>
       </div>
-      <div className="flex flex-col gap-7.5 p-7.5 pt-0">
+      <div className="flex flex-col gap-5 md:gap-7.5 p-4 md:p-7.5 pt-0 md:pt-0">
         <div className="relative">
           <DashboardBanner
             badgeTitle={`Good Morning, ${user?.firstName}`}
@@ -510,7 +510,7 @@ export default function Page() {
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-7.5 ">
           <div
-            className={`bg-white rounded-[20px] p-7 pb-0 flex flex-col items-start gap-7.5 h-hull`}
+            className={`bg-white rounded-[20px] p-4 md:p-7 pb-0 md:pb-0 flex flex-col items-start gap-5 md:gap-7.5 h-full min-w-0`}
           >
             <DashboardTitle
               title="Upcoming Sessions"

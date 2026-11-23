@@ -142,29 +142,29 @@ const handleJoin = async (joinMode: "browser" | "app" = "browser") => {
   };
 
   return (
-    <div className="bg-[#FFF4F0] p-[11px] rounded-[15px] flex items-start justify-between w-full">
-      <div className="flex items-center gap-[15px]">
+    <div className="bg-[#FFF4F0] p-[11px] rounded-[15px] flex items-start justify-between gap-2 sm:gap-3 w-full">
+      <div className="flex items-center gap-2.5 sm:gap-[15px] min-w-0 flex-1">
         <Image
-          className="rounded-[10px] bg-white"
+          className="rounded-[10px] bg-white shrink-0 object-cover w-[64px] h-[64px] sm:w-[131px] sm:h-[108px]"
           src={image}
           alt="session"
           height={108}
           width={131}
         />
 
-        <div className="flex flex-col gap-4.5">
-          <div className="flex flex-col">
+        <div className="flex flex-col gap-3 sm:gap-4.5 min-w-0">
+          <div className="flex flex-col gap-1 min-w-0">
             <Typography
               title={title}
               type="lg"
-              cssClass="md:text-[20px]! text-[#0A0A0A]!"
+              cssClass="text-[15px]! leading-snug! sm:text-lg! md:text-[20px]! text-[#0A0A0A]! break-words"
             />
 
             <Typography
               title={
                 <div className="flex items-center gap-1">
                   <ClockIcon />
-                  <span className="text-sm text-[#313131]">
+                  <span className="text-xs sm:text-sm text-[#313131] whitespace-nowrap">
                     {time} · {duration}
                   </span>
                 </div>
@@ -186,14 +186,14 @@ const handleJoin = async (joinMode: "browser" | "app" = "browser") => {
         </div>
       </div>
 
-      <div className="flex flex-col items-end justify-between h-full gap-10">
+      <div className="flex flex-col items-end justify-between h-full gap-10 shrink-0">
         {/* DATE - Now displays the corrected date from parent */}
-        <div className="rounded-[10px] bg-white px-3 py-2 flex items-center gap-1.25 min-w-[70px]">
+        <div className="rounded-[10px] bg-white px-2 py-1.5 sm:px-3 sm:py-2 flex items-center gap-1.25 whitespace-nowrap">
           <DashboardCalenderIcon />
           <Typography
             title={date}
             type="lg"
-            cssClass="md:text-sm! text-[#313131]!"
+            cssClass="text-xs! sm:text-sm! text-[#313131]! whitespace-nowrap"
           />
         </div>
 
