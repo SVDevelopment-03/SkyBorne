@@ -25,8 +25,8 @@ const getClassesInfo = (
 ): string => {
   const classInfo = {
     "gold-yoga": billingType === "monthly" ? "2 Yoga" : "24 Yoga",
-    diamond: billingType === "monthly" ? "2 Yoga" : "24 Yoga",
-    platinum: billingType === "monthly" ? "2 Yoga + 1 Specialized" : "24 Yoga + 12 Specialized",
+    diamond: billingType === "monthly" ? "4 Yoga" : "48 Yoga",
+    platinum: billingType === "monthly" ? "4 Yoga + 1 Specialized" : "48 Yoga + 12 Specialized",
   };
   return classInfo[pkg as keyof typeof classInfo] || "Custom classes";
 };

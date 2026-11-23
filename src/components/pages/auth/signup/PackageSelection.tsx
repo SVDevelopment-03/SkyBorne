@@ -137,10 +137,10 @@ const FALLBACK_CLASSES_TEXT: Record<
   { monthly: string; yearly: string }
 > = {
   "gold-yoga": { monthly: "2 Yoga", yearly: "24 Yoga" },
-  diamond: { monthly: "2 Yoga", yearly: "24 Yoga" },
+  diamond: { monthly: "4 Yoga", yearly: "48 Yoga" },
   platinum: {
-    monthly: "2 Yoga + 1 Specialized",
-    yearly: "24 Yoga + 12 Specialized",
+    monthly: "4 Yoga + 1 Specialized",
+    yearly: "48 Yoga + 12 Specialized",
   },
 };
 
@@ -654,7 +654,7 @@ export function PackageSelection({
                     )}
                   </h2>
                   <p className="text-sm text-gray-600 mb-2">
-                    Includes: {billingType === "monthly" ? "2 Yoga per Month" : "24 Yoga per Year"}
+                    Includes: {billingType === "monthly" ? "4 Yoga per Month" : "48 Yoga per Year"}
                   </p>
                   {billingType === "yearly" && (
                     <p className="text-xs text-green-600 font-semibold">
@@ -668,13 +668,7 @@ export function PackageSelection({
                     <li className="flex items-start gap-3">
                       <Check className="w-5 h-5 text-[#b97d9f] shrink-0 mt-0.5" />
                       <span className="text-sm text-gray-800">
-                        {billingType === "monthly" ? "2 Yoga Classes" : "24 Yoga Classes"}
-                      </span>
-                    </li>
-                    <li className="flex items-start gap-3">
-                      <Check className="w-5 h-5 text-[#b97d9f] shrink-0 mt-0.5" />
-                      <span className="text-sm text-gray-800">
-                        {billingType === "monthly" ? "2 Yoga Classes" : "24 Yoga Classes"}
+                        {billingType === "monthly" ? "4 Yoga Classes" : "48 Yoga Classes"}
                       </span>
                     </li>
                   </ul>
@@ -718,7 +712,7 @@ export function PackageSelection({
                       )}
                     </h2>
                     <p className="text-sm opacity-90 mb-2">
-                      Includes: {billingType === "monthly" ? "2 Yoga + 1 Specialized per Month" : "24 Yoga + 12 Specialized per Year"}
+                      Includes: {billingType === "monthly" ? "4 Yoga + 1 Specialized per Month" : "48 Yoga + 12 Specialized per Year"}
                     </p>
                     {billingType === "yearly" && (
                       <p className="text-xs opacity-75 font-semibold">
@@ -732,13 +726,7 @@ export function PackageSelection({
                       <li className="flex items-start gap-3">
                         <Check className="w-5 h-5 shrink-0 mt-0.5" />
                         <span className="text-sm">
-                          {billingType === "monthly" ? "2 Yoga Classes" : "24 Yoga Classes"}
-                        </span>
-                      </li>
-                      <li className="flex items-start gap-3">
-                        <Check className="w-5 h-5 shrink-0 mt-0.5" />
-                        <span className="text-sm">
-                          {billingType === "monthly" ? "2 Yoga Classes" : "24 Yoga Classes"}
+                          {billingType === "monthly" ? "4 Yoga Classes" : "48 Yoga Classes"}
                         </span>
                       </li>
                       <li className="flex items-start gap-3">
