@@ -36,6 +36,21 @@ const planOptions = [
   { value: "platinum", label: "Platinum" },
 ];
 
+const subscriptionStatusOptions = [
+  { value: "all", label: "All Subscriptions" },
+  { value: "active", label: "Active" },
+  { value: "expired", label: "Expired" },
+  { value: "cancelled", label: "Cancelled" },
+  { value: "inactive", label: "Inactive" },
+  { value: "suspended", label: "Suspended" },
+];
+
+const accountStatusOptions = [
+  { value: "all", label: "All Statuses" },
+  { value: "active", label: "Active" },
+  { value: "inactive", label: "Inactive" },
+];
+
 const UserManagement = () => {
   const [search, setSearch] = useState("");
   const [filterCountry, setFilterCountry] = useState("all");
@@ -46,6 +61,8 @@ const UserManagement = () => {
   const [updateStatus] = useUpdateUserStatusMutation();
   const [exportCSV, { isLoading: isExporting }] = useExportUsersCSVMutation();
   const [filterPlan, setFilterPlan] = useState("all");
+  const [filterSubscriptionStatus, setFilterSubscriptionStatus] = useState("all");
+  const [filterStatus, setFilterStatus] = useState("all");
 
   // Get country options
   const countryOptions = useMemo(() => {
@@ -64,6 +81,16 @@ const UserManagement = () => {
     setPage(1);
   };
 
+  const handleSubscriptionStatusFilter = (value: string) => {
+    setFilterSubscriptionStatus(value);
+    setPage(1);
+  };
+
+  const handleStatusFilter = (value: string) => {
+    setFilterStatus(value);
+    setPage(1);
+  };
+
   const { data, isLoading, isFetching, refetch } = useGetUsersQuery({
     page,
     limit,
@@ -71,6 +98,9 @@ const UserManagement = () => {
     country: filterCountry !== "all" ? filterCountry : undefined,
     state: filterState !== "all" ? filterState : undefined,
     plan: filterPlan !== "all" ? filterPlan : undefined,
+    subscriptionStatus:
+      filterSubscriptionStatus !== "all" ? filterSubscriptionStatus : undefined,
+    status: filterStatus !== "all" ? filterStatus : undefined,
   });
   const users: any[] = useMemo(() => data?.data?.users || [], [data]);
   const pagination :any= data?.data?.pagination || {};
@@ -110,8 +140,16 @@ const UserManagement = () => {
     city: u.city || u?.address?.city || "N/A",
     countryCode: u.countryCode || "N/A",
     plan: u.plan || "N/A",
-    subscriptionStatus:
-      u?.subscription?.status || u?.subscriptionStatus || "N/A",
+    subscriptionStatus: (() => {
+      const raw = u?.subscription?.status || u?.subscriptionStatus || "N/A";
+      const end = u?.subscription?.endDate
+        ? new Date(u.subscription.endDate).getTime()
+        : null;
+      // Status stays "active" in some records after the end date has passed.
+      return raw === "active" && end !== null && end <= Date.now()
+        ? "expired"
+        : raw;
+    })(),
     cancelledAt: u?.subscription?.cancelledAt || u?.cancelledAt || null,
     status: u.isActive ? "active" : "inactive",
     createdAt: u.createdAt,
@@ -158,6 +196,9 @@ const downloadCSV = async () => {
       country: filterCountry !== "all" ? filterCountry : undefined,
       state: filterState !== "all" ? filterState : undefined,
       plan: filterPlan !== "all" ? filterPlan : undefined,
+      subscriptionStatus:
+        filterSubscriptionStatus !== "all" ? filterSubscriptionStatus : undefined,
+      status: filterStatus !== "all" ? filterStatus : undefined,
     };
 
     // Get CSV text from API
@@ -237,6 +278,30 @@ const downloadCSV = async () => {
               cssProp="min-h-[45px]! md:min-w-[160px]!"
               value={filterPlan}
               onChange={handlePlanFilter}
+            />
+          </div>
+
+          {/* Subscription Status Filter */}
+          <div className="w-full md:w-auto">
+            <CommonSelect
+              label="All Subscriptions"
+              showLabel={false}
+              options={subscriptionStatusOptions}
+              cssProp="min-h-[45px]! md:min-w-[170px]!"
+              value={filterSubscriptionStatus}
+              onChange={handleSubscriptionStatusFilter}
+            />
+          </div>
+
+          {/* Account Status Filter */}
+          <div className="w-full md:w-auto">
+            <CommonSelect
+              label="All Statuses"
+              showLabel={false}
+              options={accountStatusOptions}
+              cssProp="min-h-[45px]! md:min-w-[150px]!"
+              value={filterStatus}
+              onChange={handleStatusFilter}
             />
           </div>
 

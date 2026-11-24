@@ -10,6 +10,7 @@ import {
   Loader,
   CheckCircle2,
   Clock,
+  BadgeCheck,
 } from "lucide-react";
 import dynamic from "next/dynamic";
 import { ApexOptions } from "apexcharts";
@@ -111,6 +112,13 @@ const AdminDashboard = () => {
             statsData.data.sessionsThisMonth.change >= 0
               ? ("positive" as const)
               : ("negative" as const),
+        },
+        {
+          icon: <BadgeCheck className="w-6 h-6 text-[#b95e82]" />,
+          label: "Active Subscriptions",
+          value: (statsData.data.activeSubscriptions?.value ?? 0).toLocaleString(),
+          change: statsData.data.activeSubscriptions?.change ?? 0,
+          changeType: "neutral" as const,
         },
       ]
     : [];
@@ -357,25 +365,25 @@ const AdminDashboard = () => {
                 ))}
               </div>
 
-              {/* Last Card - Spans 2 rows */}
-
-              {stats[5] && (
-                <div className="rounded-lg p-8 bg-white row-span-2 col-start-4 flex flex-col justify-between">
-                  <div>
-                    <div className="flex items-start justify-between mb-3">
-                      <div>{stats[5].icon}</div>
+              {/* Last column - Sessions This Month + Active Subscriptions */}
+              <div className="row-span-2 col-start-4 flex flex-col gap-4">
+                {stats.slice(5, 7).map((stat, idx) => (
+                  <div
+                    key={idx}
+                    className={`rounded-lg p-6 ${
+                      idx == 1 ? "bg-[#FFFAF0]" : "bg-white"
+                    }`}
+                  >
+                    <div className="flex items-start justify-between mb-2">
+                      <div>{stat.icon}</div>
                     </div>
-                    <p className="text-sm mb-2 text-gray-600">
-                      {stats[5].label}
-                    </p>
-                  </div>
-                  <div>
-                    <h3 className="text-4xl font-bold text-gray-900 mb-3">
-                      {stats[5].value}
+                    <p className="text-sm mb-2">{stat.label}</p>
+                    <h3 className="text-2xl font-bold text-gray-900 mb-2">
+                      {stat.value}
                     </h3>
                   </div>
-                </div>
-              )}
+                ))}
+              </div>
             </>
           )}
         </div>

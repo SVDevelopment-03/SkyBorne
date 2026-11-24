@@ -9,6 +9,7 @@ export interface OverviewStats {
   growthRate: { value: number | string; change: number };
   pendingApprovals: { value: number; change: number };
   sessionsThisMonth: { value: number; change: number };
+  activeSubscriptions?: { value: number; change: number };
 }
 
 export interface GrowthData {

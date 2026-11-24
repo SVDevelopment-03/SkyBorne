@@ -49,6 +49,8 @@ export interface GetUsersParams {
   country?: string;
   state?: string;
   plan?: string;
+  status?: string;
+  subscriptionStatus?: string;
 }
 
 export interface ExportUsersParams {
@@ -56,6 +58,8 @@ export interface ExportUsersParams {
   country?: string;
   state?: string;
   plan?: string;
+  status?: string;
+  subscriptionStatus?: string;
 }
 
 export const userApi = createApi({
