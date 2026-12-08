@@ -16,6 +16,8 @@ export interface IAdminPlan {
   image?: string;
   isActive: boolean;
   order: number;
+  stripeProductId?: string;
+  stripeSyncError?: string;
   createdAt: string;
   updatedAt: string;
 }
@@ -124,6 +126,20 @@ export const planApi = createApi({
       ],
     }),
 
+    syncPlanStripe: builder.mutation<
+      { success: boolean; data: IAdminPlan; message?: string },
+      string
+    >({
+      query: (planId) => ({
+        url: `/admin/plans/${planId}/stripe-sync`,
+        method: "POST",
+      }),
+      invalidatesTags: (result, error, planId) => [
+        { type: "Plan", id: planId },
+        "Plan",
+      ],
+    }),
+
     deletePlan: builder.mutation<
       { success: boolean; message?: string },
       string
@@ -143,5 +159,6 @@ export const {
   useCreatePlanMutation,
   useUpdatePlanMutation,
   useUpdatePlanStatusMutation,
+  useSyncPlanStripeMutation,
   useDeletePlanMutation,
 } = planApi;

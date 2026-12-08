@@ -33,7 +33,7 @@ const ServiceList = () => {
       <div className="flex flex-col gap-[52px]">
         <HeadingDiv
           title="Explore Our Signature Services"
-          description="Skyborne Drop provides yoga, fitness, nutrition support, and dance classes for every journey and goal."
+          description="Skyborne Drop provides yoga, fitness, and nutrition support for every journey and goal."
           elemCss={{
             title: "max-md:!text-center",
             description: "max-md:!text-center",

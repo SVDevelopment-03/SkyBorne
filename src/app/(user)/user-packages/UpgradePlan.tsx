@@ -201,7 +201,9 @@ const getPaymentPlanRef = (plan: IPlan, normalizedKey: string): string => {
 const getClassesText = (plan: IPlan, billingType: "monthly" | "yearly") => {
   const serviceCounts = Array.isArray(plan.serviceClassCounts)
     ? plan.serviceClassCounts.filter(
-        (entry) => String(entry.service || "").trim().length > 0,
+        (entry) =>
+          String(entry.service || "").trim().length > 0 &&
+          toNumber(entry.classCountPerMonth) > 0,
       )
     : [];
   const totalServiceCount = serviceCounts.reduce(
@@ -247,7 +249,7 @@ const getServiceClassLines = (
         .filter(
           (entry) =>
             String(entry.service || "").trim().length > 0 &&
-            Number(entry.classCountPerMonth || 0) >= 0,
+            Number(entry.classCountPerMonth || 0) > 0,
         )
         .map((entry) => ({
           service: String(entry.service).trim(),

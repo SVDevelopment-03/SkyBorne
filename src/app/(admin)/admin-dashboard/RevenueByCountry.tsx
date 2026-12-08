@@ -30,11 +30,14 @@ const getActiveUsersCount = (row: RevenueRowLike | null | undefined): number => 
   return Number.isFinite(parsed) ? parsed : 0;
 };
 
+const getActiveSubsCount = (row: RevenueRowLike | null | undefined): number => {
+  const parsed = Number(row?.activeSubscriptions);
+  return Number.isFinite(parsed) ? parsed : 0;
+};
+
 const RevenueByCountryTable = () => {
   const { data, isLoading, error } = useGetRevenueByCountryQuery();
   const [isExporting, setIsExporting] = useState(false);
-
-  console.log("data", data)
 
   const tableData = data?.data;
 
@@ -58,6 +61,7 @@ const RevenueByCountryTable = () => {
   const columns = [
     { id: "country", label: "Country" },
     { id: "user", label: "Active User" },
+    { id: "subs", label: "Active Subs" },
     { id: "count", label: "Invoice Count" },
     { id: "amount", label: "Amount" },
   ];
@@ -68,12 +72,13 @@ const RevenueByCountryTable = () => {
     setIsExporting(true);
     try {
       // Create CSV headers
-      const headers = ["Country", "Active User", "Count", "Amount"];
+      const headers = ["Country", "Active User", "Active Subs", "Count", "Amount"];
 
       // Create CSV rows from data
       const csvRows = tableData.rows.map((row) => [
         `"${row.country}"`, // Wrap country in quotes to handle special characters
         getActiveUsersCount(row),
+        getActiveSubsCount(row),
         row.count,
         `$${row.amount.toFixed(2)}`,
       ]);
@@ -82,6 +87,7 @@ const RevenueByCountryTable = () => {
       csvRows.push([
         `"${tableData.grandTotal.country}"`,
         totalActiveUsers,
+        getActiveSubsCount(tableData.grandTotal),
         tableData.grandTotal.count,
         `$${tableData.grandTotal.amount.toFixed(2)}`,
       ]);
@@ -217,6 +223,9 @@ const RevenueByCountryTable = () => {
                   {getActiveUsersCount(row)}
                 </TableCell>
                 <TableCell className="py-4 px-5 font-satoshi-500 font-medium text-[1rem] leading-tight text-[#000000] first:rounded-tl-lg first:rounded-bl-lg last:rounded-tr-lg last:rounded-br-lg">
+                  {getActiveSubsCount(row)}
+                </TableCell>
+                <TableCell className="py-4 px-5 font-satoshi-500 font-medium text-[1rem] leading-tight text-[#000000] first:rounded-tl-lg first:rounded-bl-lg last:rounded-tr-lg last:rounded-br-lg">
                   {row.count}
                 </TableCell>
                 <TableCell className="py-4 px-5 font-satoshi-500 font-medium text-[1rem] leading-tight text-[#000000]  first:rounded-tl-lg first:rounded-bl-lg last:rounded-tr-lg last:rounded-br-lg">
@@ -237,6 +246,9 @@ const RevenueByCountryTable = () => {
                   </TableCell>
                     <TableCell className="py-4 px-5 font-satoshi-700 font-bold text-[1rem] leading-tight text-[#000000] first:rounded-tl-lg first:rounded-bl-lg last:rounded-tr-lg last:rounded-br-lg">
                     {totalActiveUsers}
+                  </TableCell>
+                  <TableCell className="py-4 px-5 font-satoshi-700 font-bold text-[1rem] leading-tight text-[#000000] first:rounded-tl-lg first:rounded-bl-lg last:rounded-tr-lg last:rounded-br-lg">
+                    {getActiveSubsCount(tableData.grandTotal)}
                   </TableCell>
                   <TableCell className="py-4 px-5 font-satoshi-700 font-bold text-[1rem] leading-tight text-[#000000] first:rounded-tl-lg first:rounded-bl-lg last:rounded-tr-lg last:rounded-br-lg">
                     {tableData.grandTotal.count}

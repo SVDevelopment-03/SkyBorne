@@ -27,6 +27,7 @@ export interface RevenueByCountryRow {
   country: string;
   count: number;
   amount: number;
+  activeSubscriptions?: number;
 }
 
 export interface RevenueByCountryData {

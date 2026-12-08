@@ -110,14 +110,25 @@ const validationSchema = Yup.object().shape({
         .required("Recurrence type is required")
         .oneOf(["weekly", "monthly", "custom", "bi-weekly"], "Invalid recurrence type"),
   }),
-  customDays: Yup.array().when("recurrenceType", {
-    is: (value: string) => value === "custom" || value === "bi-weekly",
+  customDays: Yup.array().when(["recurringClass", "recurrenceType"], {
+    is: (recurring: boolean, value: string) =>
+      recurring && ["weekly", "custom", "bi-weekly"].includes(value),
     then: (schema) =>
       schema
         .of(Yup.number())
-        .min(1, "Select at least one day for custom/bi-weekly recurrence"),
+        .min(1, "Select the day(s) the class runs on"),
   }),
 });
+
+// DAYS_OF_WEEK value (1 = Mon … 7 = Sun) -> dayjs day() (0 = Sun … 6 = Sat)
+const toDayjsWeekday = (value: number) => value % 7;
+
+// First calendar date on or after `from` that falls on `weekday` (1 = Mon … 7 = Sun).
+const firstDateOnWeekday = (from: Date, weekday: number) => {
+  const start = dayjs(from).startOf("day");
+  const offset = (toDayjsWeekday(weekday) - start.day() + 7) % 7;
+  return start.add(offset, "day").toDate();
+};
 
 const DAYS_OF_WEEK = [
   { label: "Mon", value: 1 },
@@ -413,6 +424,24 @@ export function CreateSession({ onSuccess }: ClassSchedulerProps) {
         return;
       }
 
+      // Weekly: the backend repeats on the start date's weekday, so start on the chosen day.
+      let startDate: Date = values.fromDate;
+      if (values.recurringClass && values.recurrenceType === "weekly") {
+        if (!values.customDays?.length) {
+          toast.error("Please select the day the weekly class runs on");
+          setSubmitting(false);
+          return;
+        }
+        startDate = firstDateOnWeekday(values.fromDate, values.customDays[0]);
+        if (dayjs(startDate).isAfter(dayjs(values.toDate), "day")) {
+          toast.error(
+            "There is no such weekday between the From and To dates"
+          );
+          setSubmitting(false);
+          return;
+        }
+      }
+
       const time24h = convertTimeTo24Hour(values.liveTime);
       const gulfRegion = regionsData?.data?.find(
         (region: any) => region?.timezone === GULF_TIMEZONE
@@ -426,7 +455,7 @@ export function CreateSession({ onSuccess }: ClassSchedulerProps) {
       }
 
       const liveDateTime = dayjs.tz(
-        `${dayjs(values.fromDate).format("YYYY-MM-DD")} ${time24h}`,
+        `${dayjs(startDate).format("YYYY-MM-DD")} ${time24h}`,
         "YYYY-MM-DD HH:mm",
         liveRegionTimezone
       );
@@ -448,7 +477,7 @@ export function CreateSession({ onSuccess }: ClassSchedulerProps) {
       const payloadTimezoneConversions = getTimezoneConversions(
         effectiveLiveRegionId,
         values.liveTime,
-        values.fromDate,
+        startDate,
         Number(values.duration) || 0
       ).map((conversion) =>
         conversion.mode === "live"
@@ -468,7 +497,7 @@ export function CreateSession({ onSuccess }: ClassSchedulerProps) {
         title: values?.title,
         regions: payloadTimezoneConversions,
         duration: Number(values.duration),
-        startDate: values?.fromDate,
+        startDate,
         weeklyEndDate: values?.toDate,
         recurringClass: values.recurringClass,
         recurrenceType: values.recurringClass ? values.recurrenceType : null,
@@ -531,10 +560,19 @@ export function CreateSession({ onSuccess }: ClassSchedulerProps) {
       onSubmit={handleSubmit}
     >
       {({ values, errors, touched, isSubmitting, setFieldValue }) => {
+        // Weekly classes start on the chosen weekday, not necessarily the From Date.
+        const previewStartDate =
+          values.fromDate &&
+          values.recurringClass &&
+          values.recurrenceType === "weekly" &&
+          values.customDays?.length
+            ? firstDateOnWeekday(values.fromDate, values.customDays[0])
+            : values.fromDate;
+
         timezoneConversions = getTimezoneConversions(
           values.liveRegion,
           values.liveTime,
-          values.fromDate,
+          previewStartDate,
           Number(values.duration) || 0
         );
 
@@ -547,7 +585,7 @@ export function CreateSession({ onSuccess }: ClassSchedulerProps) {
         const countryTimePreviewRows = getCountryTimePreviewRows(
           values.liveRegion,
           values.liveTime,
-          values.fromDate
+          previewStartDate
         );
 
         const isFormValid =
@@ -559,7 +597,7 @@ export function CreateSession({ onSuccess }: ClassSchedulerProps) {
           values?.title &&
           Number(values.duration) > 0 &&
           (!values.recurringClass ||
-            (!["custom", "bi-weekly"].includes(values.recurrenceType) ||
+            (!["weekly", "custom", "bi-weekly"].includes(values.recurrenceType) ||
               values.customDays.length > 0));
 
         return (
@@ -735,9 +773,18 @@ export function CreateSession({ onSuccess }: ClassSchedulerProps) {
                               <button
                                 key={type}
                                 type="button"
-                                onClick={() =>
-                                  setFieldValue("recurrenceType", type)
-                                }
+                                onClick={() => {
+                                  // Weekly takes one day; clear the selection when
+                                  // switching into or out of it.
+                                  if (
+                                    type !== values.recurrenceType &&
+                                    (type === "weekly" ||
+                                      values.recurrenceType === "weekly")
+                                  ) {
+                                    setFieldValue("customDays", []);
+                                  }
+                                  setFieldValue("recurrenceType", type);
+                                }}
                                 className={`px-4 py-3 rounded-lg border-2 transition-all capitalize ${
                                   values.recurrenceType === type
                                     ? "border-[#b95e82] bg-[#b95e82]/10 text-[#b95e82]"
@@ -756,11 +803,14 @@ export function CreateSession({ onSuccess }: ClassSchedulerProps) {
                         </div>
 
                         {/* Custom Days Selection */}
-                        {(values.recurrenceType === "custom" ||
+                        {(values.recurrenceType === "weekly" ||
+                          values.recurrenceType === "custom" ||
                           values.recurrenceType === "bi-weekly") && (
                           <div>
                             <label className="block text-sm text-[#525252] mb-2">
-                              Select Days
+                              {values.recurrenceType === "weekly"
+                                ? "Select Day"
+                                : "Select Days"}
                             </label>
                             <div className="flex flex-wrap gap-2">
                               {DAYS_OF_WEEK.map((day) => (
@@ -768,6 +818,10 @@ export function CreateSession({ onSuccess }: ClassSchedulerProps) {
                                   key={day.value}
                                   type="button"
                                   onClick={() => {
+                                    if (values.recurrenceType === "weekly") {
+                                      setFieldValue("customDays", [day.value]);
+                                      return;
+                                    }
                                     const currentDays = values.customDays || [];
                                     const newDays = currentDays.includes(
                                       day.value
@@ -1004,7 +1058,7 @@ export function CreateSession({ onSuccess }: ClassSchedulerProps) {
                                         Replay
                                       </Badge>
                                       {countryPreview.date !==
-                                        dayjs(values.fromDate).format(
+                                        dayjs(previewStartDate).format(
                                           "YYYY-MM-DD"
                                         ) && (
                                         <span className="text-xs text-[#737373]">
@@ -1090,7 +1144,8 @@ export function CreateSession({ onSuccess }: ClassSchedulerProps) {
                           <span className="capitalize">
                             {values.recurrenceType}
                           </span>
-                          {(values.recurrenceType === "custom" ||
+                          {(values.recurrenceType === "weekly" ||
+                            values.recurrenceType === "custom" ||
                             values.recurrenceType === "bi-weekly") &&
                             values.customDays.length > 0 &&
                             ` (${values.customDays

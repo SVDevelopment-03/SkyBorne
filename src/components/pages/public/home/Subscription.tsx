@@ -47,9 +47,10 @@ export const Subscription = ({
 
   const displayPrice = calculatePrice();
 
-  const gold = [<> 24 yoga classes</>];
-  const diamond = [<> 24 yoga classes</>];
-  const platinum = [<> 24 yoga classes</>, <> 12 special classes</>];
+  // Yearly totals (plan change 23 Nov 2026: Zumba now runs as Yoga).
+  const gold = [<> 24 Yoga Classes per year</>];
+  const diamond = [<> 48 Yoga Classes per year</>];
+  const platinum = [<> 48 Yoga Classes per year</>, <> 12 Specialized Classes per year</>];
 
     const yearlyPlan:any = {
       0: gold,
